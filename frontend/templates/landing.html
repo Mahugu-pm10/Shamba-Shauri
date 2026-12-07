@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Shamba Shauri{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Your digital agricultural extension officer.</h1>
+    <p class="hero-lead">
+      Describe your field - crop, soil, weather, what you're seeing - and Shamba Shauri tells you
+      what's likely wrong, why, and what to do about it. It asks follow-up questions when it needs
+      more information, and it always separates what you've observed from what it's inferring.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create your account</a>
+      <a href="#demo" class="btn btn-ghost btn-lg">Try a demo farmer</a>
+    </div>
+  </div>
+
+  <div class="hero-sample">
+    <div class="sample-card">
+      <div class="sample-top">
+        <span class="sample-crop">🌽 Maize &middot; Trans Nzoia</span>
+      </div>
+      <p class="sample-symptom">Reported: yellowing leaves, stunted growth, poor rainfall, no fertiliser applied</p>
+      <div class="sample-diagnosis">
+        <strong>Nitrogen deficiency</strong> <span class="confidence-tag confidence-likely">likely</span>
+        <p>General yellowing with no fertiliser applied is the classic pattern for nitrogen deficiency,
+          usually starting on the older, lower leaves first.</p>
+      </div>
+      <p class="sample-action">→ Top-dress with a nitrogen fertiliser at the recommended rate for this growth stage.</p>
+    </div>
+  </div>
+</section>
+
+<section class="feature-row">
+  <div class="feature">
+    <span class="feature-tag">Diagnosis</span>
+    <h3>Tells pests from disease from deficiency</h3>
+    <p>A rule-based engine distinguishes between likely causes using your soil, weather and symptom
+      combination - and asks a clarifying question when the picture is genuinely ambiguous.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Guidance</span>
+    <h3>Covers the full season</h3>
+    <p>Soil preparation, irrigation, fertiliser timing, pest and disease management, and harvest
+      timing based on your actual planting date.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Local</span>
+    <h3>Accounts for where you farm</h3>
+    <p>Recommendations are adjusted for your county's typical rainfall pattern and agro-ecological
+      conditions - semi-arid Kitui gets different emphasis than high-rainfall Nyandarua.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Conversation</span>
+    <h3>Answers in plain language</h3>
+    <p>Ask "What's wrong with my crop?" or "When should I harvest?" and get an answer grounded in
+      your latest field assessment.</p>
+  </div>
+</section>
+
+<section class="demo-section" id="demo">
+  <h2>Try it instantly with a demo farmer</h2>
+  <p class="demo-lead">Three farmers, four assessments across all supported crops. Password for all demo
+    accounts: <code>demo123</code></p>
+  <div class="demo-grid">
+    <form action="{{ url_for('demo_login', phone_number='0712345601') }}" method="get" class="demo-card">
+      <h4>Samuel Kiprono</h4>
+      <p>🌽 Maize &middot; Trans Nzoia &middot; yellowing leaves, poor rainfall, no fertiliser</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Samuel</button>
+    </form>
+    <form action="{{ url_for('demo_login', phone_number='0712345602') }}" method="get" class="demo-card">
+      <h4>Grace Wambui</h4>
+      <p>🍅 Tomatoes &middot; Nyeri &middot; rapid leaf collapse in cool, wet weather</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Grace</button>
+    </form>
+    <form action="{{ url_for('demo_login', phone_number='0712345603') }}" method="get" class="demo-card">
+      <h4>Daniel Mutua</h4>
+      <p>🥔 Potatoes &amp; 🫘 beans &middot; Nyandarua &middot; two assessments on file</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Daniel</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

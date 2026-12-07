@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Shamba Shauri{% endblock %} &middot; AI Agricultural Advisory Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌽</text></svg>">
+</head>
+<body>
+<header class="topnav">
+  <a href="{{ url_for('landing') }}" class="brand">
+    <span class="brand-mark">🌱</span>
+    <span class="brand-text">
+      <span class="brand-name">Shamba Shauri</span>
+      <span class="brand-sub">AI Farm Advisory</span>
+    </span>
+  </a>
+
+  {% if current_farmer %}
+  <nav class="main-nav" id="mainNav">
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint in ('dashboard','view_assessment') }}">Dashboard</a>
+    <a href="{{ url_for('new_assessment') }}" class="{{ 'active' if request.endpoint == 'new_assessment' }}">New Assessment</a>
+    <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' }}">History</a>
+    <a href="{{ url_for('advisor') }}" class="{{ 'active' if request.endpoint == 'advisor' }}">Advisor Chat</a>
+  </nav>
+  <div class="nav-right">
+    <span class="nav-farmer">{{ current_farmer.full_name }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline">Log out</a>
+  </div>
+  {% else %}
+  <nav class="main-nav">
+    <a href="{{ url_for('login') }}">Log in</a>
+    <a href="{{ url_for('register') }}" class="btn btn-sm btn-primary">Register</a>
+  </nav>
+  {% endif %}
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+</header>
+
+<main class="page">
+  {% include "_flash.html" %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <p>Shamba Shauri &middot; AI Agricultural Advisory Agent &middot; built for university practical demonstration</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

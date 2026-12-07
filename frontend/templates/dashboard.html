@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if viewing_past %}
+<div class="info-banner">Viewing a past assessment. <a href="{{ url_for('dashboard') }}">Go to latest</a> &middot; <a href="{{ url_for('history') }}">View all history</a></div>
+{% endif %}
+
+{% if not ctx.has_assessment %}
+<div class="empty-state">
+  <h2>No field assessment yet</h2>
+  <p>Describe your crop, soil and weather conditions and Shamba Shauri will analyse the situation,
+    flag likely issues, and give you a season's worth of guidance.</p>
+  <a href="{{ url_for('new_assessment') }}" class="btn btn-primary">Start my first assessment</a>
+</div>
+{% else %}
+{% set a = ctx.assessment %}
+
+<section class="field-summary">
+  <div class="field-summary-head">
+    <h2>{{ ctx.crop_label }} &middot; {{ a.county }}</h2>
+    <a href="{{ url_for('new_assessment') }}" class="btn btn-sm btn-outline">New assessment</a>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card">
+      <span class="stat-label">Growth stage</span>
+      <span class="stat-value-sm">{{ ctx.guidance.stage_info.growth_stage }}</span>
+      <span class="stat-foot">{{ ctx.guidance.stage_info.days_since_planting }} days since planting</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Yield outlook</span>
+      <span class="stat-value outlook-{{ ctx.yield_outlook.outlook|lower }}">{{ ctx.yield_outlook.outlook }}</span>
+      <span class="stat-foot">{{ ctx.yield_outlook.reasons[0] }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Estimated harvest window</span>
+      <span class="stat-value-sm">{{ ctx.guidance.stage_info.earliest_harvest }}&nbsp;&ndash;&nbsp;{{ ctx.guidance.stage_info.latest_harvest }}</span>
+      <span class="stat-foot">{{ 'Overdue' if ctx.guidance.stage_info.is_overdue else ('Within window' if ctx.guidance.stage_info.is_within_window else 'Upcoming') }}</span>
+    </div>
+  </div>
+</section>
+
+{% if ctx.diagnosis.direct_observations %}
+<section class="panel">
+  <h3>Reported observations</h3>
+  {% for obs in ctx.diagnosis.direct_observations %}
+  <div class="diagnosis-card observation-card">
+    <h4>{{ obs.name }}</h4>
+    <p>{{ obs.explanation }}</p>
+    <ul>{% for action in obs.actions %}<li>{{ action }}</li>{% endfor %}</ul>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if ctx.diagnosis.candidates %}
+<section class="panel">
+  <h3>Possible diagnoses <span class="panel-sub-inline">(most likely first)</span></h3>
+  {% for c in ctx.diagnosis.candidates %}
+  <div class="diagnosis-card {{ 'confidence-likely' if c.confidence == 'likely' else 'confidence-possible' }}">
+    <div class="diagnosis-head">
+      <h4>{{ c.name }}</h4>
+      <span class="confidence-tag confidence-{{ c.confidence }}">{{ c.confidence }}</span>
+    </div>
+    <p>{{ c.explanation }}</p>
+    <ul>{% for action in c.actions %}<li>{{ action }}</li>{% endfor %}</ul>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if ctx.diagnosis.clarifying_questions %}
+<section class="panel panel-clarify">
+  <h3>To narrow this down further, please consider:</h3>
+  <ul class="reason-list">
+    {% for q in ctx.diagnosis.clarifying_questions %}<li>{{ q }}</li>{% endfor %}
+  </ul>
+  <p class="panel-sub">Ask the advisor chat with the answer, or submit a new assessment with more detail.</p>
+</section>
+{% endif %}
+
+<section class="panel-grid">
+  <div class="panel">
+    <h3>Soil &amp; planting</h3>
+    <ul>{% for tip in ctx.guidance.soil_and_planting %}<li>{{ tip }}</li>{% endfor %}</ul>
+  </div>
+  <div class="panel">
+    <h3>Irrigation</h3>
+    {% if ctx.guidance.irrigation %}
+    <ul>{% for tip in ctx.guidance.irrigation %}<li>{{ tip }}</li>{% endfor %}</ul>
+    {% else %}<p>No specific irrigation concerns flagged.</p>{% endif %}
+  </div>
+  <div class="panel">
+    <h3>Fertiliser</h3>
+    {% if ctx.guidance.fertilizer %}
+    <ul>{% for tip in ctx.guidance.fertilizer %}<li>{{ tip }}</li>{% endfor %}</ul>
+    {% else %}<p>Fertiliser programme looks reasonable based on what was reported.</p>{% endif %}
+  </div>
+  <div class="panel">
+    <h3>Harvesting</h3>
+    <ul>{% for tip in ctx.guidance.harvesting %}<li>{{ tip }}</li>{% endfor %}</ul>
+  </div>
+</section>
+
+{% if ctx.county_info %}
+<section class="panel county-panel">
+  <h3>Local conditions: {{ a.county }}</h3>
+  <p><strong>{{ ctx.county_info.zone }}</strong> &middot; {{ ctx.county_info.rainfall_pattern }}</p>
+  <p>{{ ctx.county_info.notes }}</p>
+</section>
+{% endif %}
+
+<div class="form-actions">
+  <a href="{{ url_for('report_pdf') }}" class="btn btn-outline">Download full PDF report</a>
+  <a href="{{ url_for('advisor') }}" class="btn btn-ghost">Ask the advisor about this</a>
+</div>
+
+{% endif %}
+{% endblock %}

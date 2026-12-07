@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}New Assessment{% endblock %}
+{% block content %}
+<section class="panel">
+  <h3>New field assessment</h3>
+  <p class="panel-sub">The more accurately you describe your field, the more specific the analysis will
+    be. If you're not sure about something, your best estimate is fine.</p>
+
+  <form method="post" id="assessmentForm">
+    <div class="form-grid">
+      <label class="field">
+        <span>Crop</span>
+        <select name="crop" id="cropSelect" required>
+          <option value="">Select a crop</option>
+          {% for c in crops %}
+          <option value="{{ c }}" {{ 'selected' if form.get('crop') == c }}>{{ crop_labels[c] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>County</span>
+        <input type="text" name="county" list="countyList" value="{{ form.get('county', '') }}" placeholder="e.g. Nyeri" required>
+        <datalist id="countyList">
+          {% for c in counties %}<option value="{{ c.title() }}">{% endfor %}
+        </datalist>
+      </label>
+      <label class="field">
+        <span>Planting date</span>
+        <input type="date" name="planting_date" value="{{ form.get('planting_date', '') }}" required>
+      </label>
+      <label class="field">
+        <span>Soil type</span>
+        <select name="soil_type" required>
+          <option value="">Select</option>
+          {% for key, label in soil_types %}
+          <option value="{{ key }}" {{ 'selected' if form.get('soil_type') == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Soil condition</span>
+        <select name="soil_condition" required>
+          <option value="">Select</option>
+          {% for key, label in soil_conditions %}
+          <option value="{{ key }}" {{ 'selected' if form.get('soil_condition') == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Recent rainfall</span>
+        <select name="rainfall" required>
+          <option value="">Select</option>
+          {% for key, label in rainfall_levels %}
+          <option value="{{ key }}" {{ 'selected' if form.get('rainfall') == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Temperature &deg;C (optional)</span>
+        <input type="number" name="temperature_c" step="0.5" min="-5" max="45" value="{{ form.get('temperature_c', '') }}" placeholder="e.g. 22">
+      </label>
+      <label class="field">
+        <span>Irrigation</span>
+        <select name="irrigation" required>
+          <option value="">Select</option>
+          {% for key, label in irrigation_options %}
+          <option value="{{ key }}" {{ 'selected' if form.get('irrigation') == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Fertiliser applied this season</span>
+        <select name="fertilizer_applied" required>
+          <option value="">Select</option>
+          {% for key, label in fertilizer_options %}
+          <option value="{{ key }}" {{ 'selected' if form.get('fertilizer_applied') == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <h4 class="symptom-heading">What are you observing? <span class="symptom-sub">(select all that apply)</span></h4>
+    {% for crop in crops %}
+    <div class="symptom-group" data-crop="{{ crop }}" {{ 'style=display:none' if form.get('crop') != crop }}>
+      <div class="symptom-checks">
+        {% for key, label in symptom_options[crop] %}
+        <label class="check-pill">
+          <input type="checkbox" name="symptoms[]" value="{{ key }}" {{ 'checked' if key in selected_symptoms }}>
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <p class="symptom-placeholder" id="symptomPlaceholder" {{ 'style=display:none' if form.get('crop') }}>Select a crop above to see its symptom checklist.</p>
+
+    <label class="field">
+      <span>Additional notes (optional)</span>
+      <textarea name="notes" rows="3" maxlength="1000" placeholder="Anything else worth mentioning - when symptoms started, what you've already tried, etc.">{{ form.get('notes', '') }}</textarea>
+    </label>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Analyse my field</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/assessment_form.js') }}"></script>
+{% endblock %}
